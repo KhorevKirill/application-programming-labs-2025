@@ -2,13 +2,20 @@ import os
 import sys
 
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QPushButton, QLabel, QFileDialog, QMessageBox
+    QApplication,
+    QMainWindow,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QPushButton,
+    QLabel,
+    QFileDialog,
+    QMessageBox,
 )
 from PyQt5.QtMultimedia import QMediaPlayer, QMediaContent
 from PyQt5.QtCore import Qt, QUrl
 
-from Lab_2 import FileIterator  
+from Iter import FileIterator
 
 
 class AudioPlayer(QMainWindow):
@@ -95,7 +102,9 @@ class AudioPlayer(QMainWindow):
                     raise ValueError("В папке не найдено аудиофайлов")
                 self.next_track()
             except Exception as e:
-                QMessageBox.critical(self, "Ошибка", f"Не удалось загрузить папку:\n{e}")
+                QMessageBox.critical(
+                    self, "Ошибка", f"Не удалось загрузить папку:\n{e}"
+                )
                 self.file_iterator = None
             self.update_ui_state()
 
@@ -114,29 +123,28 @@ class AudioPlayer(QMainWindow):
         self.btn_play.setText("⏸ Пауза")
 
         total = len(self.file_iterator.files)
-        current = self.file_iterator.index 
+        current = self.file_iterator.index
         self.position_label.setText(f"{current} / {total}")
 
     def next_track(self):
         if not self.file_iterator:
             return
         try:
-            track = next(self.file_iterator)
+            track = next(self.file_iterator)  
             self.set_track(track)
-        except StopIteration:
-            self.file_iterator.index = 0
+        except StopIteration:           
+            self.file_iterator.reset()
             track = next(self.file_iterator)
             self.set_track(track)
 
     def prev_track(self):
-        if not self.file_iterator:
+        if not self.file_iterator or not self.file_iterator.files:
             return
-        if self.file_iterator.index <= 1:
-            self.file_iterator.index = len(self.file_iterator.files)
-        else:
-            self.file_iterator.index -= 1
-        track = self.file_iterator.files[self.file_iterator.index - 1]
-        self.set_track(track)
+        try:
+            track = self.file_iterator.prev() 
+            self.set_track(track)
+        except StopIteration:
+            pass
 
     def toggle_play_pause(self):
         if self.player.state() == QMediaPlayer.PlayingState:
